@@ -8,7 +8,7 @@ df = pd.read_excel("terrasses-autorisations.xlsx")
 print(f"Lignes brutes : {len(df)}")
 
 # 2. NETTOYAGE
-df = df.dropna(subset=["Typologie", "Arrondissement", "Longueur", "Largeur"]).copy()
+df = df.dropna(subset=["Typologie", "Arrondissement", "Longueur", "Largeur"]).copy()            
 df["Arrondissement"] = df["Arrondissement"].replace(75116, 75016)
 df["arr_num"] = df["Arrondissement"].astype(int) % 100
 df = df[(df["arr_num"] >= 1) & (df["arr_num"] <= 20)]
