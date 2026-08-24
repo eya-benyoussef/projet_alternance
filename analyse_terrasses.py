@@ -38,3 +38,24 @@ df["typo_grp"] = df["Typologie"].apply(group_typo)
 
 ARRONDISSEMENTS_TOURISTIQUES = [1, 4, 5, 6, 7, 8, 18]
 df["touristique"] = df["arr_num"].isin(ARRONDISSEMENTS_TOURISTIQUES)
+
+
+# 4. STATISTIQUES DESCRIPTIVES
+print("\nSurface moyenne par statut touristique ")
+print(df.groupby("touristique")["surface"].agg(["count", "mean", "median"]))
+
+print("\nSurface moyenne par type d'installation ")
+print(df.groupby("typo_grp")["surface"].agg(["count", "mean"]))
+
+# 5. MODELISATION : effet naif vs effet controle
+print("\nModele naif : surface ~ touristique ")
+m0 = smf.ols("surface ~ touristique", data=df).fit()
+print(m0.summary().tables[1])
+print(f"R2 = {m0.rsquared:.4f}")
+
+print("\nModele controle : surface ~ touristique + type d'installation ")
+m1 = smf.ols("surface ~ touristique + C(typo_grp)", data=df).fit()
+print(m1.summary().tables[1])
+print(f"R2 = {m1.rsquared:.4f}")
+
+df.to_excel("terrasses_nettoye.xlsx", index=False)
