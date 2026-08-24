@@ -59,3 +59,39 @@ print(m1.summary().tables[1])
 print(f"R2 = {m1.rsquared:.4f}")
 
 df.to_excel("terrasses_nettoye.xlsx", index=False)
+
+
+#6. DATAVIZ
+
+#Graphe 1: surface moyenne par type d'installation,touristique vs non
+order = ["Etalage", "Commerce accessoire", "Contre-terrasse",
+         "Terrasse ouverte", "Terrasse fermee", "Autre"]
+grp = df.groupby(["typo_grp", "touristique"])["surface"].agg(["mean", "sem"]).reset_index()
+
+x = np.arange(len(order))
+width = 0.35
+for i, tour in enumerate([False, True]):
+    sub = grp[grp["touristique"] == tour].set_index("typo_grp").reindex(order)
+    plt.bar(x + (i - 0.5) * width, sub["mean"], width, yerr=1.96 * sub["sem"],
+            label="Touristique" if tour else "Non touristique")
+plt.xticks(x, order, rotation=20)
+plt.ylabel("Surface moyenne autorisee (m2)")
+plt.title("Surface par type d'installation : effet touristique par comparaison")
+plt.legend()
+plt.tight_layout()
+plt.savefig("dataviz_terrasses.png")
+plt.close()
+
+#Graphe 2: effet touristique,avec et sans controle
+noms = ["Sans controle", "Avec controle"]
+valeurs = [m0.params["touristique[T.True]"], m1.params["touristique[T.True]"]]
+marges = [m0.bse["touristique[T.True]"] * 1.96, m1.bse["touristique[T.True]"] * 1.96]
+
+plt.errorbar(noms, valeurs, yerr=marges, fmt="o")
+plt.axhline(0, color="gray", linestyle="--")
+plt.ylabel("Effet touristique sur la surface (m2)")
+plt.title("Association entre caractère touristique et surface, avant et après contrôle du type d'installation")
+plt.tight_layout()
+plt.savefig("forest_plot_effet_touristique.png")
+plt.close()
+print("\nGraph telechargés avec succes")
